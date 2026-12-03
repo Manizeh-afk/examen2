@@ -18,10 +18,10 @@ interface ProductDao {
     fun search(query: String): Flow<List<ProductEntity>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun upsertAll(products: List<ProductEntity>): List<Long>
+    suspend fun upsertAll(products: List<ProductEntity>)
 
     @Query("DELETE FROM products")
-    suspend fun clear(): Int
+    suspend fun clear()
 }
 
 @Dao
@@ -30,7 +30,7 @@ interface PostDao {
     fun observeAll(): Flow<List<PostEntity>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun upsertAll(posts: List<PostEntity>): List<Long>
+    suspend fun upsertAll(posts: List<PostEntity>)
 }
 
 @Dao
@@ -39,5 +39,5 @@ interface ExchangeRateDao {
     fun observeAll(): Flow<List<ExchangeRateEntity>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun upsertAll(rates: List<ExchangeRateEntity>): List<Long>
+    suspend fun upsertAll(rates: List<ExchangeRateEntity>)
 }
