@@ -13,6 +13,7 @@ Aplicación Android en Kotlin y Jetpack Compose para explorar productos, publica
 ## Diagramas
 
 - [Diagrama de clases y entidad-relación](docs/diagrama.md)
+- [Diagrama de base de datos Room](docs/diagrama-base-datos.md)
 
 ## APIs utilizadas
 
