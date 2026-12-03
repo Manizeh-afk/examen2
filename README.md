@@ -1,17 +1,21 @@
-# Explorador de productos y mercado
+# Mercado Explorer
+Aplicación Android en Kotlin + Jetpack Compose que reúne productos, publicaciones y tipos de cambio en una sola pantalla.
 
-Aplicación Android desarrollada con Kotlin y Jetpack Compose para consultar productos de DummyJSON, publicaciones de JSONPlaceholder y tipos de cambio de Frankfurter.
+## APIs integradas
+- DummyJSON: https://dummyjson.com/products
+- Frankfurter: https://api.frankfurter.dev/v2/rates?base=USD&quotes=EUR,BOB
+- JSONPlaceholder: https://jsonplaceholder.typicode.com/posts
 
-## Tecnologías
-- Kotlin y Jetpack Compose
-- Retrofit y Gson para consumo de APIs
-- Room para persistencia local
-- Coroutines y Flow
+## Persistencia
+Room almacena productos, publicaciones y tipos de cambio. La pantalla observa los datos locales mediante Flow y ofrece un botón para sincronizar con las APIs. Si falla la conexión, conserva la información previamente guardada.
 
 ## Checkpoints
-1. Diseño de clases y base de datos.
-2. Implementación de las APIs.
-3. Persistencia local con Room e interfaz de usuario.
+- Checkpoint 1: estructura Gradle, entidades Room, DAO y definición de AppDatabase.
+- Checkpoint 2: DTO, servicios Retrofit y cliente para las tres APIs.
+- Checkpoint 3: repositorio que sincroniza APIs con Room e interfaz Compose para visualizar los datos.
 
-## Abrir el proyecto
-Abre la carpeta raíz desde Android Studio y sincroniza Gradle. Se requiere Android SDK 26 o superior.
+## Ejecución
+1. Abrir la carpeta raíz en Android Studio.
+2. Usar JDK 17 y Android SDK 35.
+3. Esperar la sincronización de Gradle.
+4. Ejecutar la configuración app en un emulador o dispositivo con Android 8.0 o superior.
