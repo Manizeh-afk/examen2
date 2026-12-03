@@ -13,10 +13,8 @@ data class ProductDto(
     val price: Double,
     val category: String,
     val thumbnail: String,
-    val rating: RatingDto?
+    val rating: Double = 0.0
 )
-
-data class RatingDto(val rate: Double = 0.0)
 
 data class PostDto(
     val userId: Int,
