@@ -51,6 +51,44 @@ class MainActivity : ComponentActivity() {
     var selectedCurrency by remember { mutableStateOf("USD") }
     var message by remember { mutableStateOf("Los datos se guardan localmente para consultarlos sin repetir la descarga.") }
 
+    val isFrench = selectedCurrency == "EUR"
+    val language = if (isFrench) Locale.FRENCH else Locale("es")
+    val labels = if (isFrench) mapOf(
+     "subtitle" to "Produits, publications et taux de change",
+     "refresh" to "Actualiser les données",
+     "updated" to "Données mises à jour avec succès.",
+     "saved" to "Impossible d'actualiser. Les données enregistrées sont affichées, si disponibles.",
+     "connectionError" to "Erreur de connexion. Les données locales sont conservées.",
+     "currencyTitle" to "Devise des prix",
+     "currencyHint" to "Choisissez la devise dans laquelle afficher les prix.",
+     "missingRate" to "Taux de change indisponible. Actualisez les données.",
+     "products" to "Produits",
+     "emptyProducts" to "Aucun produit enregistré pour le moment.",
+     "rating" to "Note",
+     "exchange" to "Taux de change (base USD)",
+     "emptyRates" to "Aucun taux de change enregistré.",
+     "posts" to "Publications",
+     "emptyPosts" to "Aucune publication enregistrée.",
+     "user" to "Utilisateur"
+    ) else mapOf(
+     "subtitle" to "Productos, publicaciones y tipo de cambio",
+     "refresh" to "Actualizar información",
+     "updated" to "Datos actualizados correctamente.",
+     "saved" to "No se pudo actualizar. Se muestran los datos guardados, si existen.",
+     "connectionError" to "Error de conexión. Se conservan los datos locales.",
+     "currencyTitle" to "Moneda de los precios",
+     "currencyHint" to "Selecciona cómo quieres ver los precios de los productos.",
+     "missingRate" to "Tipo de cambio no disponible. Actualiza la información.",
+     "products" to "Productos",
+     "emptyProducts" to "Todavía no hay productos guardados.",
+     "rating" to "Calificación",
+     "exchange" to "Tipo de cambio (base USD)",
+     "emptyRates" to "No hay tipos de cambio guardados.",
+     "posts" to "Publicaciones",
+     "emptyPosts" to "No hay publicaciones guardadas.",
+     "user" to "Usuario"
+    )
+
     fun formatPrice(usdPrice: Double): String {
      val rate = rates.firstOrNull { it.currency == selectedCurrency }?.rate
      val converted = if (selectedCurrency == "USD") usdPrice else rate?.let { usdPrice * it }
@@ -59,7 +97,7 @@ class MainActivity : ComponentActivity() {
       "BOB" -> "Bs"
       else -> "$"
      }
-     return if (converted == null) "Tipo de cambio no disponible" else "$symbol ${String.format(Locale.US, "%.2f", converted)}"
+     return if (converted == null) labels.getValue("missingRate") else "$symbol ${String.format(Locale.US, "%.2f", converted)}"
     }
 
     LaunchedEffect(Unit) {
@@ -75,22 +113,28 @@ class MainActivity : ComponentActivity() {
      ) {
       item {
        Text("Mercado Explorer", style = MaterialTheme.typography.headlineMedium)
-       Text("Productos, publicaciones y tipo de cambio")
+       Text(labels.getValue("subtitle"))
        Spacer(Modifier.height(8.dp))
        Button(onClick = {
         scope.launch {
          loading = true
-         try { repository.refreshAll(); message = "Datos actualizados correctamente." }
-         catch (error: Exception) { message = "Error de conexión. Se conservan los datos locales." }
+         try { repository.refreshAll(); message = if (isFrench) "Données mises à jour avec succès." else "Datos actualizados correctamente." }
+         catch (error: Exception) { message = if (isFrench) "Erreur de connexion. Les données locales sont conservées." else "Error de conexión. Se conservan los datos locales." }
          finally { loading = false }
         }
-       }, enabled = !loading) { Text("Actualizar información") }
+       }, enabled = !loading) { Text(labels.getValue("refresh")) }
        if (loading) CircularProgressIndicator()
-       Text(message, style = MaterialTheme.typography.bodySmall)
+       Text(
+        if (message == "Datos actualizados correctamente.") labels.getValue("updated")
+        else if (message.startsWith("No se pudo actualizar")) labels.getValue("saved")
+        else if (message.startsWith("Error de conexión")) labels.getValue("connectionError")
+        else message,
+        style = MaterialTheme.typography.bodySmall
+       )
       }
       item {
-       Text("Moneda de los precios", style = MaterialTheme.typography.titleLarge)
-       Text("Selecciona cómo quieres ver los precios de los productos.")
+       Text(labels.getValue("currencyTitle"), style = MaterialTheme.typography.titleLarge)
+       Text(labels.getValue("currencyHint"))
        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
         listOf("USD", "EUR", "BOB").forEach { currency ->
          if (selectedCurrency == currency) {
@@ -101,11 +145,11 @@ class MainActivity : ComponentActivity() {
         }
        }
        if (selectedCurrency != "USD" && rates.none { it.currency == selectedCurrency }) {
-        Text("Actualiza la información para descargar el tipo de cambio de $selectedCurrency.")
+        Text(labels.getValue("missingRate"))
        }
       }
-      item { Text("Productos", style = MaterialTheme.typography.titleLarge) }
-      if (products.isEmpty()) item { Text("Todavía no hay productos guardados.") }
+      item { Text(labels.getValue("products"), style = MaterialTheme.typography.titleLarge) }
+      if (products.isEmpty()) item { Text(labels.getValue("emptyProducts")) }
       items(products, key = { "product-${it.id}" }) { product ->
        Card(Modifier.fillMaxWidth()) {
         Row(Modifier.padding(12.dp)) {
@@ -114,22 +158,22 @@ class MainActivity : ComponentActivity() {
           Text(product.title, style = MaterialTheme.typography.titleMedium)
           Text(product.category)
           Text(formatPrice(product.price))
-          Text("Calificación: ${product.rating}")
+          Text("${labels.getValue("rating")}: ${product.rating}")
          }
         }
        }
       }
-      item { Text("Tipo de cambio (base USD)", style = MaterialTheme.typography.titleLarge) }
-      if (rates.isEmpty()) item { Text("No hay tipos de cambio guardados.") }
+      item { Text(labels.getValue("exchange"), style = MaterialTheme.typography.titleLarge) }
+      if (rates.isEmpty()) item { Text(labels.getValue("emptyRates")) }
       items(rates, key = { "rate-${it.currency}" }) { Text("1 USD = ${it.rate} ${it.currency}  ·  ${it.date}") }
-      item { Text("Publicaciones", style = MaterialTheme.typography.titleLarge) }
-      if (posts.isEmpty()) item { Text("No hay publicaciones guardadas.") }
+      item { Text(labels.getValue("posts"), style = MaterialTheme.typography.titleLarge) }
+      if (posts.isEmpty()) item { Text(labels.getValue("emptyPosts")) }
       items(posts.take(20), key = { "post-${it.id}" }) { post ->
        Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp)) {
          Text(post.title, style = MaterialTheme.typography.titleMedium)
          Text(post.body)
-         Text("Usuario ${post.userId}", style = MaterialTheme.typography.labelSmall)
+         Text("${labels.getValue("user")} ${post.userId}", style = MaterialTheme.typography.labelSmall)
         }
        }
       }
