@@ -11,7 +11,7 @@ class MercadoRepository(private val database: AppDatabase, private val api: ApiR
  fun posts(): Flow<List<PostEntity>> = database.postDao().observeAll()
  fun rates(): Flow<List<ExchangeRateEntity>> = database.exchangeRateDao().observeAll()
  suspend fun refreshAll() {
-  val products = api.getProducts().map { ProductEntity(it.id, it.title, it.description, it.price, it.category, it.thumbnail, it.rating?.rate ?: 0.0) }
+  val products = api.getProducts().map { ProductEntity(it.id, it.title, it.description, it.price, it.category, it.thumbnail, it.rating) }
   database.productDao().upsertAll(products)
   val posts = api.getPosts().map { PostEntity(it.id, it.userId, it.title, it.body) }
   database.postDao().upsertAll(posts)
