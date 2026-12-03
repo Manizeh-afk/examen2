@@ -10,6 +10,10 @@ Aplicación Android en Kotlin y Jetpack Compose para explorar productos, publica
 | 2. Implementación de APIs | 40 puntos | DTO, servicios Retrofit, cliente y repositorio remoto | [Ver APIs](docs/checkpoint-2-apis.md) |
 | 3. Implementación de base de datos | 40 puntos | Persistencia API → Room, Flow e interfaz Compose | [Ver persistencia](docs/checkpoint-3-persistencia.md) |
 
+## Diagramas
+
+- [Diagrama de clases y entidad-relación](docs/diagrama.md)
+
 ## APIs utilizadas
 
 - **DummyJSON:** https://dummyjson.com/products — listado de productos, precios, categorías e imágenes.
