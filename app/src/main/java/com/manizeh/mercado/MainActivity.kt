@@ -17,6 +17,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.LaunchedEffect
@@ -32,6 +33,7 @@ import androidx.room.Room
 import coil.compose.AsyncImage
 import com.manizeh.mercado.data.MercadoRepository
 import com.manizeh.mercado.data.local.AppDatabase
+import java.util.Locale
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -46,7 +48,20 @@ class MainActivity : ComponentActivity() {
     val rates by repository.rates().collectAsState(initial = emptyList())
     val scope = rememberCoroutineScope()
     var loading by remember { mutableStateOf(false) }
+    var selectedCurrency by remember { mutableStateOf("USD") }
     var message by remember { mutableStateOf("Los datos se guardan localmente para consultarlos sin repetir la descarga.") }
+
+    fun formatPrice(usdPrice: Double): String {
+     val rate = rates.firstOrNull { it.currency == selectedCurrency }?.rate
+     val converted = if (selectedCurrency == "USD") usdPrice else rate?.let { usdPrice * it }
+     val symbol = when (selectedCurrency) {
+      "EUR" -> "€"
+      "BOB" -> "Bs"
+      else -> "$"
+     }
+     return if (converted == null) "Tipo de cambio no disponible" else "$symbol ${String.format(Locale.US, "%.2f", converted)}"
+    }
+
     LaunchedEffect(Unit) {
      loading = true
      try { repository.refreshAll(); message = "Datos actualizados correctamente." }
@@ -73,6 +88,22 @@ class MainActivity : ComponentActivity() {
        if (loading) CircularProgressIndicator()
        Text(message, style = MaterialTheme.typography.bodySmall)
       }
+      item {
+       Text("Moneda de los precios", style = MaterialTheme.typography.titleLarge)
+       Text("Selecciona cómo quieres ver los precios de los productos.")
+       Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+        listOf("USD", "EUR", "BOB").forEach { currency ->
+         if (selectedCurrency == currency) {
+          Button(onClick = { selectedCurrency = currency }, modifier = Modifier.weight(1f)) { Text(currency) }
+         } else {
+          OutlinedButton(onClick = { selectedCurrency = currency }, modifier = Modifier.weight(1f)) { Text(currency) }
+         }
+        }
+       }
+       if (selectedCurrency != "USD" && rates.none { it.currency == selectedCurrency }) {
+        Text("Actualiza la información para descargar el tipo de cambio de $selectedCurrency.")
+       }
+      }
       item { Text("Productos", style = MaterialTheme.typography.titleLarge) }
       if (products.isEmpty()) item { Text("Todavía no hay productos guardados.") }
       items(products, key = { "product-${it.id}" }) { product ->
@@ -82,13 +113,13 @@ class MainActivity : ComponentActivity() {
          Column(Modifier.padding(start = 12.dp)) {
           Text(product.title, style = MaterialTheme.typography.titleMedium)
           Text(product.category)
-          Text("$ ${product.price}")
+          Text(formatPrice(product.price))
           Text("Calificación: ${product.rating}")
          }
         }
        }
       }
-      item { Text("Tipo de cambio (USD)", style = MaterialTheme.typography.titleLarge) }
+      item { Text("Tipo de cambio (base USD)", style = MaterialTheme.typography.titleLarge) }
       if (rates.isEmpty()) item { Text("No hay tipos de cambio guardados.") }
       items(rates, key = { "rate-${it.currency}" }) { Text("1 USD = ${it.rate} ${it.currency}  ·  ${it.date}") }
       item { Text("Publicaciones", style = MaterialTheme.typography.titleLarge) }
